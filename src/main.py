@@ -11,9 +11,22 @@ from pydantic import BaseModel
 accounts = {}
 
 # 서버 하나를 대표하는 앱 객체
+
+# 플레이어 데이터
+player = {}
 app = FastAPI()
 
-# 회원강비 또는 로그인 요청 POST 데이터
+@app.get("/player")
+def get_player():
+    return player
+
+@app.post("/player")
+def save_player (player_data : dict):
+    player.clear()
+    player.update(player_data)
+    return player
+
+# 회원가입 또는 로그인 요청 POST 데이터
 class AccountRequest(BaseModel):
     email: str
     password: str
@@ -32,7 +45,7 @@ def login(body: AccountRequest):
     # 없거나 틀린 계정은 401로 반환한다
     if accounts.get(body.email) != body.password:
         raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
-    return {"emaill": body.email}
+    return {"email": body.email}
 
 @app.get("/tables/attendance_reward")
 def attendance_reward():
