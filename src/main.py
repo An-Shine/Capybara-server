@@ -128,12 +128,24 @@ def login(body: AccountRequest):
 
 @app.get("/tables/attendance_reward")
 def attendance_reward():
-    rewards = []
-    with open('Tables/AttendanceRewardTable.csv') as file:
-        for row in csv.DictReader(file):
-            rewards.append({
-                "day": int(row["day"]),
-                "type": row["type"],
-                "amount": int(row["amount"]),
-            })
-    return rewards
+    # 수파베이스 연결
+    client = make_supabase_client()
+
+    result = (
+        client.table("attendance_rewards")
+        .select('day, type, amount')
+        .order('day')
+        .execute()
+    )
+
+    return result.data
+
+@app.get("/tables/upgrade_specs")
+def upgrade_specs():
+    client = make_supabase_client()
+    result = (
+        client.table("upgrade_specs")
+        .select('type, name, description_format, cost_currency_type, base_cost, cost_growth_rate, effect_per_level, max_level')
+        .execute()
+    )
+    return result.data
