@@ -71,6 +71,10 @@ def get_player(user=Depends(get_current_user)):
 
     return result.data[0]["data"]
 
+@app.get("/")
+def root():
+    return "카피바라 서버 출동 준비 완료!"
+
 
 @app.post("/player")
 def save_player(player_data: dict, user=Depends(get_current_user)):
